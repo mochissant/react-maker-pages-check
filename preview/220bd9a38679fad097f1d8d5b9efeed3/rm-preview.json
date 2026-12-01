@@ -1,0 +1,15 @@
+{
+  "id": "220bd9a38679fad097f1d8d5b9efeed3",
+  "branch": "codex/iphone-349d734-test",
+  "sha": "efc40d3e66de74fa5dff01f23c48c2d83d5ed8e9",
+  "createdAt": "2026-12-01T11:57:14.173Z",
+  "updatedAt": "2026-12-01T11:57:14.173Z",
+  "locked": true,
+  "lock": {
+    "v": 1,
+    "salt": "8vRp5kEi1L0sdy9XYjNfHA==",
+    "iterations": 600000,
+    "publicKey": "Oy5hCwDYl0vCf+UC72ygWNAt/dXxddkBGDmuPAsvpkQ=",
+    "comments": "https://react-maker.vercel.app/api/guest-comments"
+  }
+}
