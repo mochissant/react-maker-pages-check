@@ -155,8 +155,23 @@ function keys(mode, work) {
 }
 // 覚えるのは、取り出せない AES の鍵とバイト列だけ（X25519 の鍵そのものは、Safari では読み戻せない。#219）。
 // authData：パスワードの秘密鍵を vault で暗号化したもの。コメントを書くときの証明に使う（Issue #275）
-const store = ({ key, vault, authIv, authData }) => keys('readwrite', (objects) => objects.put({ key, vault, authIv, authData, expires: Date.now() + 7 * 24 * 60 * 60 * 1000 }, base));
+// keyRaw は CryptoKey を含まない別の記録に置く（CryptoKey を読み出せない環境でも、こちらは読める。#219：iPhone の Safari）
+const store = async ({ key, keyRaw, vault, authIv, authData }) => {
+  const expires = Date.now() + 7 * 24 * 60 * 60 * 1000;
+  await keys('readwrite', (objects) => objects.put({ keyRaw, expires }, base + '#raw'));
+  // CryptoKey を含む記録を置けなくても、ページはバイト列の記録で開ける（コメントを送るのに使う鍵は、置けたときだけ）
+  await keys('readwrite', (objects) => objects.put({ key, vault, authIv, authData, expires }, base)).catch(() => {});
+};
 const stored = () => keys('readonly', (objects) => objects.get(base));
+const storedRaw = () => keys('readonly', (objects) => objects.get(base + '#raw'));
+// 前に入れたパスワードで開けず、この画面に戻ってきたとき：黙って同じ画面を出さず、知らせる。原因を絞る手がかりも出す
+storedRaw().then(async (raw) => {
+  if (!raw || !(raw.expires > Date.now())) return;
+  const controlled = Boolean(navigator.serviceWorker && navigator.serviceWorker.controller);
+  const full = await stored().then((value) => Boolean(value && value.key instanceof CryptoKey), () => false);
+  message.textContent = 'パスワードは覚えていますが、このブラウザでページを開けませんでした。もう一度パスワードを入れて「開く」を押してください。'
+    + '（手がかり：ページの復号の仕組み ' + (controlled ? 'あり' : 'なし') + '、鍵 ' + (full ? '読める' : '読めない') + '）';
+}).catch(() => {});
 document.getElementById('rm-lock').addEventListener('submit', async (event) => {
   event.preventDefault();
   const button = event.currentTarget.querySelector('button');
@@ -167,8 +182,8 @@ document.getElementById('rm-lock').addEventListener('submit', async (event) => {
     const sealed = await (await fetch(base + '__rm-lock/lock.json', { cache: 'no-store' })).json();
     await store(await unlockWithAuth(document.getElementById('rm-password').value, sealed));
     // 覚えた鍵を読み戻せなければ、開き直しても同じ画面に戻るだけなので、開き直さずに知らせる
-    const saved = await stored().catch(() => null);
-    if (!saved || !(saved.key instanceof CryptoKey)) throw Object.assign(new Error('not stored'), { name: 'StorageError' });
+    const saved = await storedRaw().catch(() => null);
+    if (!saved || !(saved.keyRaw instanceof Uint8Array)) throw Object.assign(new Error('not stored'), { name: 'StorageError' });
     await navigator.serviceWorker.register(base + 'rm-lock-sw.js', { scope: base });
     await navigator.serviceWorker.ready;
     location.reload();
@@ -192,17 +207,27 @@ const base = new URL('./', self.location).pathname;
 const types = ${JSON.stringify(contentTypes)};
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
-function loadKey() {
+function read(name) {
   return new Promise((resolve) => {
     const request = indexedDB.open('rm-lock', 1);
     request.onupgradeneeded = () => request.result.createObjectStore('keys');
     request.onerror = () => resolve(null);
     request.onsuccess = () => {
-      const get = request.result.transaction('keys').objectStore('keys').get(base);
-      get.onsuccess = () => resolve(get.result && get.result.expires > Date.now() ? get.result.key : null);
-      get.onerror = () => resolve(null);
+      try {
+        const get = request.result.transaction('keys').objectStore('keys').get(name);
+        get.onsuccess = () => resolve(get.result && get.result.expires > Date.now() ? get.result : null);
+        get.onerror = () => resolve(null);
+      } catch { resolve(null); }
     };
   });
+}
+// 覚えた鍵：CryptoKey を読めればそれを、読めなければ（iPhone の Safari の Service Worker など。#219）バイト列から作る
+async function loadKey() {
+  const record = await read(base);
+  if (record && record.key instanceof CryptoKey) return record.key;
+  const raw = await read(base + '#raw');
+  if (!raw || !(raw.keyRaw instanceof Uint8Array)) return null;
+  try { return await crypto.subtle.importKey('raw', new Uint8Array(raw.keyRaw), 'AES-GCM', false, ['decrypt']); } catch { return null; }
 }
 async function encrypted(path, navigate) {
   const candidates = [path.endsWith('/') ? path + 'index.html' : path];

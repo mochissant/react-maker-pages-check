@@ -20,7 +20,7 @@
 | --- | --- |
 | `src/generated/project.json` | エージェントもGUIも直す（往復できる）。`elementClasses`・`elementSignatures` は生成物なので直さない |
 | `src/generated/styles.css`・`src/generated/*` のほか | GUIの保存・書き出しで作り直す。手で直さない |
-| `src/screens/*Page.tsx`（画面のファイル） | エージェントも直してよい。`data-element-id` を持つ要素のクラス・属性（aria-*・data-*・id・title・role・lang）・文言 `{"…"}`・要素の前のコメントは、GUIに戻る。map・条件・フック・ほかの import を使うと「コードで管理」になり、ツールはそのファイルを書き換えない（docs/code-roundtrip.md） |
+| `src/screens/*Page.tsx`（画面のファイル） | エージェントも直してよい。`data-element-id` を持つ要素のクラス・属性（aria-*・data-*・id・title・role・lang）・文言 `{"…"}`・要素の前のコメントは、GUIに戻る。map・条件・フック・ほかの import を使うと「コードで管理」になり、ツールはそのファイルを書き換えない（docs/features/project/code-roundtrip.md） |
 | `src/ScreenView.tsx` など `src/` 直下の共有ランタイム | ツールが管理する。直さない |
 | `src/integrations/`・`src/components/project/` | 利用者が管理する。部品やAPIの差し替えはここに書く |
 

@@ -3,9 +3,9 @@
   "version": 1,
   "versions": [
     {
-      "id": "a0fbfcc1-c3ee-4e10-9dbc-e93838e77074",
-      "name": "自動の版 2026/11/27 11:09",
-      "createdAt": "2026-11-27T02:09:49.686Z",
+      "id": "82952aac-0c73-4eb3-abdf-e22d75191439",
+      "name": "自動の版 2026/11/27 17:40",
+      "createdAt": "2026-11-27T08:40:00.517Z",
       "auto": true,
       "periodic": true,
       "snapshot": {
@@ -1724,7 +1724,7 @@
                 "type": "button",
                 "style": {},
                 "text": "模擬注文を確定する",
-                "targetScreenId": "dd408b86-b443-4b3f-9b8c-31f754bf96de",
+                "targetScreenId": null,
                 "action": "submit"
               },
               {
@@ -1739,40 +1739,6 @@
             "seo": {
               "title": "Pages検証 v1｜注文確認",
               "ogImage": "https://placehold.co/1200x630/png?text=confirm"
-            }
-          },
-          {
-            "id": "dd408b86-b443-4b3f-9b8c-31f754bf96de",
-            "name": "注文完了",
-            "elements": [
-              {
-                "id": "76b84e1b-2399-4ae9-a068-026b166449a0",
-                "type": "heading",
-                "style": {
-                  "fontSize": 24,
-                  "fontWeight": 700
-                },
-                "text": "注文完了",
-                "level": 1
-              },
-              {
-                "id": "ffdec46f-3c0d-49d8-a092-92e3ad8248c2",
-                "type": "receipt",
-                "style": {}
-              },
-              {
-                "id": "a71d68d8-6870-45e5-99c8-3111392ed35d",
-                "type": "button",
-                "style": {},
-                "text": "新しい注文を始める",
-                "targetScreenId": "45c22070-73f5-4087-b031-b3e51685587b",
-                "action": "reset"
-              }
-            ],
-            "description": "GitHub Pages 実環境テスト：注文完了。ダミーデータによる公開確認です。",
-            "seo": {
-              "title": "Pages検証 v1｜注文完了",
-              "ogImage": "https://placehold.co/1200x630/png?text=complete"
             }
           }
         ],
@@ -2404,31 +2370,9 @@
         },
         "seo": {
           "url": "https://mochissant.github.io/react-maker-pages-check/"
-        }
-      }
-    },
-    {
-      "id": "57d890be-4c49-4abe-a704-d452ce5a591c",
-      "name": "自動の版 2026/11/27 10:34",
-      "createdAt": "2026-11-27T01:34:49.676Z",
-      "auto": true,
-      "periodic": true,
-      "snapshot": {
-        "id": "2b9dee02-3631-4d50-ba44-9f124e8add61",
-        "startScreenId": null,
-        "screens": [],
-        "exportOptions": {
-          "shadcn": true
         },
-        "schemaVersion": 6,
-        "products": [],
-        "productFields": [],
-        "designSystem": {
-          "tokens": [],
-          "components": []
-        },
-        "breakpoints": [],
-        "datasets": []
+        "fonts": [],
+        "assets": []
       }
     }
   ],

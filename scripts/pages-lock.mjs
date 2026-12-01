@@ -80,7 +80,9 @@ export async function unlockWithAuth(password, sealed) {
   const vault = await subtle.generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
   const authIv = globalThis.crypto.getRandomValues(new Uint8Array(12));
   const authData = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv: authIv }, vault, pkcs8));
-  return { key: await subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), auth: privateKey, vault, authIv, authData };
+  // keyRaw：中身の鍵のバイト列。iPhone の Safari では、Service Worker の中で IndexedDB の CryptoKey を読み出せないことがあるので、
+  // そのときに使う（#219）。中身の鍵は、パスワードを知っている人のブラウザにだけ残る（この「簡単な」パスワードの範囲）
+  return { key: await subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']), keyRaw: new Uint8Array(raw), auth: privateKey, vault, authIv, authData };
 }
 
 export async function unlockContentKey(password, sealed) {
